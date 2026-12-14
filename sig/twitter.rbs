@@ -986,11 +986,11 @@ module Twitter
       alias display_uri display_url
       def display_url?: () -> bool
       alias display_uri? display_url?
-      def expanded_url: () -> URI::Generic?
+      def expanded_url: () -> ::URI::Generic?
       alias expanded_uri expanded_url
       def expanded_url?: () -> bool
       alias expanded_uri? expanded_url?
-      def url: () -> URI::Generic?
+      def url: () -> ::URI::Generic?
       alias uri url
       def url?: () -> bool
       alias uri? url?
