@@ -104,6 +104,14 @@ module Twitter
     #     tweet.quoted_tweet_id
     #   @return [Integer]
     alias_method :quoted_tweet_id, :quoted_status_id
+
+    # Returns true if this tweet has a quoted tweet ID
+    #
+    # @!method quoted_tweet_id?
+    # @api public
+    # @example
+    #   tweet.quoted_tweet_id?
+    # @return [Boolean]
     alias_method :quoted_tweet_id?, :quoted_status_id?
 
     # @!method in_reply_to_tweet_id
