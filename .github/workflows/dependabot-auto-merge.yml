@@ -2,7 +2,7 @@ name: dependabot auto-merge
 # Merges a Dependabot patch or minor update once every check on it has passed.
 # Major updates, and updates whose kind it can't tell, are left for a person to merge. It runs for a few seconds each time
 # one of the workflows below finishes, so list every workflow that runs on pull
-# requests. If the branch needs an approving review, the review starts it again.
+# requests.
 on:
   workflow_run:
     workflows:
@@ -12,18 +12,15 @@ on:
       - "Typecheck"
       - "Yardstick"
     types: [completed]
-  pull_request_review:
-    types: [submitted]
 permissions:
   contents: read
 concurrency:
-  group: dependabot-auto-merge-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+  group: dependabot-auto-merge-${{ github.event.workflow_run.head_sha }}
 jobs:
   dependabot-auto-merge:
     if: >-
-      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
-       startsWith(github.event.workflow_run.head_branch, 'dependabot/')) ||
-      (github.event_name == 'pull_request_review' && github.event.pull_request.user.login == 'dependabot[bot]')
+      github.event.workflow_run.event == 'pull_request' &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -37,7 +34,7 @@ jobs:
       JOB: ${{ github.job }}
       MERGE_METHOD: rebase
       MERGE_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
-      SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
     - name: Merge if Dependabot made every commit, no update is major, and every check passed
       run: |
@@ -99,7 +96,7 @@ jobs:
 
         decision=$(gh pr view "$pr" --json reviewDecision --jq .reviewDecision)
         if [ "$decision" = REVIEW_REQUIRED ] || [ "$decision" = CHANGES_REQUESTED ]; then
-          echo "::notice::Every check passed, but the pull request needs an approving review. It merges once approved."
+          echo "::notice::Every check passed, but the pull request needs an approving review. Merge it by hand once it has one."
           exit 0
         fi
         # The workflow's own token may not merge a change to .github/workflows, so the merge uses a personal
