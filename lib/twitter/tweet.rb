@@ -72,6 +72,15 @@ module Twitter
     #   tweet.quote_count
     # @return [Integer]
 
+    # The ID of the tweet being quoted
+    #
+    # @api public
+    # @example
+    #   tweet.quoted_status_id
+    # @return [Integer]
+    # @note Present on quote tweets even when the quoted tweet is unavailable
+    #   and +quoted_status+ is omitted from the payload
+
     # The number of replies to this tweet
     #
     # @api public
@@ -86,7 +95,7 @@ module Twitter
     #   tweet.retweet_count
     # @return [Integer]
     attr_reader :favorite_count, :in_reply_to_status_id, :in_reply_to_user_id,
-      :quote_count, :reply_count, :retweet_count
+      :quote_count, :quoted_status_id, :reply_count, :retweet_count
 
     # @!method in_reply_to_tweet_id
     #   The ID of the tweet being replied to
