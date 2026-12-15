@@ -10,8 +10,35 @@ permissions:
   contents: read
 
 jobs:
-  mutant:
+  # On a pull request, only mutate the subjects whose source changed since the base branch. Changes that only touch
+  # tests are covered by the full run on master.
+  mutant-changed:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7.0.1
+      with:
+        fetch-depth: 0
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1.348.0
+      with:
+        ruby-version: '3.4'
+        bundler-cache: true
+    - name: Run mutation tests on changed subjects
+      env:
+        BASE_REF: ${{ github.base_ref }}
+      run: bundle exec mutant run --jobs "$(nproc)" --since "origin/$BASE_REF"
+
+  # On master, mutate every subject, split across shards by taking every Nth subject so each shard gets a similar mix.
+  mutant-full:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    name: mutant-full (shard ${{ matrix.shard }} of 4)
 
     steps:
     - uses: actions/checkout@v7.0.1
@@ -20,8 +47,16 @@ jobs:
       with:
         ruby-version: '3.4'
         bundler-cache: true
-    - name: Run mutation tests
+    - name: Run mutation tests on this shard's subjects
+      env:
+        SHARD: ${{ matrix.shard }}
+        SHARDS: 4
       run: |
-        jobs="$(nproc)"
-        echo "Detected ${jobs} cores"
-        MUTANT_JOBS="${jobs}" bundle exec rake mutant
+        mapfile -t subjects < <(bundle exec mutant environment subject list |
+          grep '^Twitter' | awk -v n="$SHARDS" -v i="$SHARD" 'NR % n == i')
+        if [ "${#subjects[@]}" = 0 ]; then
+          echo "::error::Found no subjects for shard $SHARD"
+          exit 1
+        fi
+        echo "Shard $SHARD of $SHARDS: ${#subjects[@]} subjects"
+        bundle exec mutant run --jobs "$(nproc)" -- "${subjects[@]}"
