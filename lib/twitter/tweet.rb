@@ -97,6 +97,15 @@ module Twitter
     attr_reader :favorite_count, :in_reply_to_status_id, :in_reply_to_user_id,
       :quote_count, :quoted_status_id, :reply_count, :retweet_count
 
+    # @!method quoted_tweet_id
+    #   The ID of the tweet being quoted
+    #   @api public
+    #   @example
+    #     tweet.quoted_tweet_id
+    #   @return [Integer]
+    alias_method :quoted_tweet_id, :quoted_status_id
+    alias_method :quoted_tweet_id?, :quoted_status_id?
+
     # @!method in_reply_to_tweet_id
     #   The ID of the tweet being replied to
     #   @api public

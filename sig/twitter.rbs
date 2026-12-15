@@ -337,11 +337,12 @@ module Twitter
     attr_reader in_reply_to_status_id: Integer
     attr_reader in_reply_to_user_id: Integer
     attr_reader quote_count: Integer
-    attr_reader quoted_status_id: Integer?
+    attr_reader quoted_status_id: Integer
     attr_reader reply_count: Integer
     attr_reader retweet_count: Integer
 
     alias in_reply_to_tweet_id in_reply_to_status_id
+    alias quoted_tweet_id quoted_status_id
 
     def filter_level?: () -> bool
     def in_reply_to_screen_name?: () -> bool
@@ -355,6 +356,7 @@ module Twitter
     alias reply? in_reply_to_user_id?
     def quote_count?: () -> bool
     def quoted_status_id?: () -> bool
+    alias quoted_tweet_id? quoted_status_id?
     def reply_count?: () -> bool
     def retweet_count?: () -> bool
 

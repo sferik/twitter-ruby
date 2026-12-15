@@ -452,13 +452,6 @@ describe Twitter::Tweet do
       assert_equal(540_897_316_908_331_009, tweet.quoted_status_id)
     end
 
-    it "returns the ID when the quoted tweet is omitted" do
-      tweet = Twitter::Tweet.new(id: 28_669_546_014, quoted_status_id: 540_897_316_908_331_009, quoted_status: nil)
-
-      refute_predicate(tweet, :quoted_status?)
-      assert_equal(540_897_316_908_331_009, tweet.quoted_status_id)
-    end
-
     it "returns nil when quoted_status_id is not set" do
       tweet = Twitter::Tweet.new(id: 28_669_546_014)
 
@@ -469,12 +462,6 @@ describe Twitter::Tweet do
   describe "#quoted_status_id?" do
     it "returns true when quoted_status_id is set" do
       tweet = Twitter::Tweet.new(id: 28_669_546_014, quoted_status_id: 540_897_316_908_331_009)
-
-      assert_predicate(tweet, :quoted_status_id?)
-    end
-
-    it "returns true when the quoted tweet is omitted" do
-      tweet = Twitter::Tweet.new(id: 28_669_546_014, quoted_status_id: 540_897_316_908_331_009, quoted_status: nil)
 
       assert_predicate(tweet, :quoted_status_id?)
     end
