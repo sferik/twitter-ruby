@@ -337,6 +337,7 @@ module Twitter
     attr_reader in_reply_to_status_id: Integer
     attr_reader in_reply_to_user_id: Integer
     attr_reader quote_count: Integer
+    attr_reader quoted_status_id: Integer?
     attr_reader reply_count: Integer
     attr_reader retweet_count: Integer
 
@@ -353,6 +354,7 @@ module Twitter
     def in_reply_to_user_id?: () -> bool
     alias reply? in_reply_to_user_id?
     def quote_count?: () -> bool
+    def quoted_status_id?: () -> bool
     def reply_count?: () -> bool
     def retweet_count?: () -> bool
 
